@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10111a" />
+    <meta
+      name="description"
+      content="Turn a written story into a synchronized 2D animated video with voice narration."
+    />
+    <title>Code to 2D Animation Converter</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Storymotion home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>STORYMOTION <i>STUDIO</i></span>
+        </a>
+        <div class="topbar-project">
+          <span class="live-dot"></span>
+          <span id="projectTitle">Untitled story</span>
+          <span class="save-state">No upload · local preview</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-quiet" id="newProjectButton" type="button">New project</button>
+          <button class="button button-export" id="exportButton" type="button" disabled>
+            <span aria-hidden="true">↧</span> Export video
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="eyebrow">YOUR WORKSPACE</div>
+          <button class="workspace-item active" type="button"><span class="workspace-icon">✦</span> Story to animation</button>
+          <div class="side-divider"></div>
+          <div class="side-heading">
+            <span class="eyebrow">STORYBOARD</span>
+            <span class="scene-count" id="sceneCount">0 scenes</span>
+          </div>
+          <div class="scene-list" id="sceneList">
+            <div class="empty-scenes">Your scenes will appear here after you generate your storyboard.</div>
+          </div>
+          <div class="sidebar-bottom">
+            <div class="help-card">
+              <div class="help-icon">✧</div>
+              <strong>A story, brought to life.</strong>
+              <p>Paste your script, make it move, then take your video with you.</p>
+            </div>
+            <div class="side-footer"><span class="status-check">✓</span> All changes stay in your browser</div>
+          </div>
+        </aside>
+
+        <section class="editor">
+          <div class="editor-scroll">
+            <div class="page-intro">
+              <div class="eyebrow">THE STORY STUDIO <span class="intro-spark">✦</span></div>
+              <h1>Make your story <span>move.</span></h1>
+              <p>Turn a few lines into a little world of their own.</p>
+            </div>
+
+            <section class="panel story-panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="step-number">01</span>
+                  <div><h2>Your story code</h2><p>Paste prose or a STORY object with shots and cast.</p></div>
+                </div>
+                <div class="sample-actions">
+                  <button class="text-button" id="sampleButton" type="button">Try a text sample</button>
+                  <button class="text-button" id="codeSampleButton" type="button">Try STORY code <span>↗</span></button>
+                </div>
+              </div>
+              <label class="sr-only" for="storyInput">Paste or write your story</label>
+              <textarea id="storyInput" maxlength="100000" placeholder="Paste prose, or code such as const STORY = { cast: { … }, shots: [{ say: '…', set: 'kwarto', chars: […] }] };"></textarea>
+              <div class="input-meta">
+                <span id="wordCount">0 words</span>
+                <span class="input-hint">STORY code is read as data only — pasted code is never executed.</span>
+              </div>
+              <button class="button button-generate" id="generateButton" type="button">
+                <span aria-hidden="true">✦</span> Convert to animation <span class="button-arrow">→</span>
+              </button>
+            </section>
+
+            <section class="panel media-panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="step-number">02</span>
+                  <div><h2>Set the scene</h2><p>Add your own sound and scenery.</p></div>
+                </div>
+                <span class="optional-tag">OPTIONAL</span>
+              </div>
+              <div class="media-grid">
+                <label class="upload-card" for="voiceInput">
+                  <span class="upload-icon audio-icon">♫</span>
+                  <span class="upload-copy"><strong>Voice audio</strong><small id="voiceFileName">Upload narration · MP3, WAV</small></span>
+                  <span class="upload-add">+</span>
+                </label>
+                <input class="sr-only" id="voiceInput" type="file" accept="audio/*" />
+                <label class="upload-card" for="backgroundInput">
+                  <span class="upload-icon video-icon">▧</span>
+                  <span class="upload-copy"><strong>Background video</strong><small id="backgroundFileName">Add a moving backdrop · MP4, WebM</small></span>
+                  <span class="upload-add">+</span>
+                </label>
+                <input class="sr-only" id="backgroundInput" type="file" accept="video/*" />
+              </div>
+              <div class="sync-row">
+                <div class="sync-symbol" aria-hidden="true">⟲</div>
+                <div class="sync-copy"><strong>Sync scenes to voice</strong><small>Keep coded timings exact; fit untimed shots to narration.</small></div>
+                <label class="switch">
+                  <input id="syncInput" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                  <span class="sr-only">Sync scenes to voice audio</span>
+                </label>
+              </div>
+              <div class="sync-row caption-row">
+                <div class="sync-symbol caption-symbol" aria-hidden="true">Aa</div>
+                <div class="sync-copy"><strong>Show captions</strong><small>Include story text in the preview and exported video.</small></div>
+                <label class="switch">
+                  <input id="captionInput" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                  <span class="sr-only">Show captions in animation and export</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel code-panel">
+              <div class="panel-header code-panel-header">
+                <div class="panel-title-wrap">
+                  <span class="step-number">03</span>
+                  <div><h2>Generated animation code</h2><p>Structured STORY data used to render the scenes.</p></div>
+                </div>
+                <button class="text-button" id="copyCodeButton" type="button" disabled>Copy code</button>
+              </div>
+              <pre class="code-output" id="codeOutput"><span class="code-comment">// Generate a storyboard to see your scene data here.</span></pre>
+              <p class="code-note">Shot narration, sets, camera directions, characters, and props drive the browser-rendered video.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="preview-column" aria-label="Animation preview">
+          <div class="preview-topline">
+            <div class="preview-label"><span class="preview-pulse"></span> LIVE PREVIEW</div>
+            <button class="aspect-button" type="button" aria-label="Video aspect ratio, 9 by 16">9:16 <span>⌄</span></button>
+          </div>
+          <div class="preview-stage">
+            <canvas id="animationCanvas" width="720" height="1280" aria-label="2D portrait story animation preview"></canvas>
+            <video id="backgroundVideo" class="media-source" muted loop playsinline></video>
+            <audio id="voiceAudio" class="media-source" preload="metadata"></audio>
+            <div class="preview-overlay">
+              <span class="scene-pill" id="currentSceneLabel">READY TO BEGIN</span>
+              <span class="preview-time" id="previewTime">00:00</span>
+            </div>
+            <div class="canvas-caption" id="canvasCaption">Your story is about to come to life.</div>
+            <div class="preview-empty" id="previewEmpty">
+              <span class="empty-star">✦</span>
+              <strong>A little world is waiting.</strong>
+              <span>Write your story and generate a storyboard to see it move.</span>
+            </div>
+          </div>
+          <div class="transport">
+            <button class="transport-play" id="playButton" type="button" aria-label="Play animation" disabled>▶</button>
+            <div class="transport-progress-wrap">
+              <div class="transport-times"><span id="elapsedLabel">00:00</span><span id="durationLabel">00:00</span></div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+            <button class="transport-sound" id="voicePreviewButton" type="button" aria-label="Preview voice narration" title="Preview narration" disabled>♫</button>
+          </div>
+          <div class="preview-footer">
+            <div class="voice-indicator"><span class="voice-wave">〰</span><span id="voiceStatus">No voice track</span></div>
+            <span class="format-label">WEBM <span>·</span> 9:16</span>
+          </div>
+          <div class="export-hint"><span>✧</span><span>Your animation is created and exported on this device. No upload required.</span></div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
